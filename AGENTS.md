@@ -2,42 +2,42 @@
 
 ## Stack
 
-- Node.js with CommonJS, Express 4, and `body-parser` for JSON requests.
-- `server.js` serves plain HTML, CSS, and JavaScript from `public/`, mounts the routers under `/api`, and serves printable invoices.
-- `config.js` holds shop settings, GST rates, inventory defaults, and coupons. The app persists data in `data/db.json`.
+- Node.js with CommonJS modules, Express 4, and body-parser 1 for JSON requests.
+- Static HTML, CSS, and browser JavaScript in `public/`, served by `server.js`.
+- Synchronous JSON persistence in `data/db.json`.
 
 ## Module map
 
-- `routes/customers.js` — Lists Khata customers and records settlements.
-- `routes/orders.js` — Lists, retrieves, places, and cancels orders.
-- `routes/products.js` — Lists and filters products and lists active coupons.
-- `routes/reports.js` — Serves dashboard and GST reconciliation reports, cart pricing previews, and an admin JSON export.
-- `lib/coupons.js` — Normalizes coupon codes, validates eligibility, and calculates discounts.
-- `lib/dates.js` — Formats today's date, normalizes date keys, and determines the fiscal year.
-- `lib/inventory.js` — Looks up products, checks sellable stock, deducts physical stock, releases reserved units, and summarizes inventory.
-- `lib/invoice.js` — Calculates invoice figures and renders printable HTML.
-- `lib/ledger.js` — Looks up customers, applies and reverses Khata charges, and records settlements.
-- `lib/orders.js` — Adds, retrieves, filters, and cancels orders.
-- `lib/pricing.js` — Calculates checkout totals by allocating coupon discounts and applying GST per line.
-- `lib/reports.js` — Builds dashboard summaries and compares invoice figures with saved order amounts.
-- `lib/store.js` — Reads and writes the JSON database and appends audit entries.
-- `lib/tax.js` — Resolves item GST rates and splits GST into CGST and SGST.
+- `routes/customers.js` lists Khata accounts and records settlements.
+- `routes/orders.js` lists, fetches, places, and cancels orders.
+- `routes/products.js` lists products, sellable stock, and active coupons.
+- `routes/reports.js` serves dashboard and GST reconciliation reports, pricing previews, and admin export.
+- `lib/coupons.js` normalizes coupon codes, validates eligibility, and calculates discounts.
+- `lib/dates.js` formats dates, normalizes date keys, and derives fiscal years.
+- `lib/inventory.js` finds products, checks sellable stock, deducts physical stock, releases held units, and summarizes inventory.
+- `lib/invoice.js` computes invoice figures and renders printable HTML.
+- `lib/ledger.js` calculates Khata balances, charges and reverses orders, and records settlements.
+- `lib/orders.js` adds, finds, filters, and cancels orders.
+- `lib/pricing.js` computes checkout subtotals, discounts, GST, and totals.
+- `lib/reports.js` builds dashboard summaries and compares invoice figures with saved order figures.
+- `lib/store.js` reads and writes `data/db.json` and appends audit entries.
+- `lib/tax.js` resolves item GST rates and splits GST into CGST and SGST.
 
 ## Commands
 
-- Start the app with `node server.js`. The port defaults to `3000` and can be set with `PORT`.
-- Run tests with `node --test` from the repo root. The `npm test` script is a placeholder.
+- Start the app with `node server.js` or `npm start`. The default port is 3000 and `PORT` overrides it.
+- Run tests with `node --test`. The `npm test` script is a placeholder.
 
 ## Rules
 
 1. Write characterization tests before changing behaviour.
-2. Change only the modules the ticket covers.
-3. Use in-memory data in tests. Tests must never read or write `data/db.json`.
+2. Change only the modules the ticket is about.
+3. Tests must use in-memory data and must never read or write `data/db.json`.
 4. Add no dependencies.
 5. Make the smallest fix that works.
 
 ## Current ticket
 
-The invoice total and GST breakdown do not match what the customer was billed. Checkout calculates GST from HSN rates on discounted lines. Invoice rendering recalculates GST from `gstRate` or the default rate and applies coupons separately.
+The invoice total and GST breakdown do not match what the customer was billed. Checkout applies item GST to discounted amounts, while the invoice calculates GST on undiscounted lines.
 
-Allowed files are `lib/invoice.js` and, only if truly needed, `lib/tax.js`.
+Allowed files for the fix are `lib/invoice.js` and `lib/tax.js` only if truly needed.

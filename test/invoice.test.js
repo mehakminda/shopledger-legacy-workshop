@@ -40,3 +40,28 @@ test('invoice matches checkout GST and total after a capped coupon', () => {
     config.coupons[coupon].active = originalActive;
   }
 });
+
+test('invoice matches checkout for mixed HSN rates and a capped coupon', () => {
+  const items = [
+    { id: 1, name: 'Rice', sku: 'RICE', hsn: '1006', price: 500, qty: 2 },
+    { id: 2, name: 'Ghee', sku: 'GHEE', hsn: '0405', price: 1000, qty: 1 }
+  ];
+  const coupon = 'SAVE10';
+  const checkout = pricing.computeTotals(items, coupon);
+  const { subtotal, discount, tax, total } = checkout;
+  const order = { id: 1, items, coupon, subtotal, discount, tax, total };
+  const figures = invoice.computeInvoiceFigures(order);
+
+  assert.deepEqual(
+    [figures.subtotal, figures.discount, figures.tax, figures.total],
+    [2000, 150, 157.25, 2007.25]
+  );
+  assert.deepEqual(
+    figures.rows.map(row => [row.gstPercent, row.lineTax]),
+    [[5, 46.25], [12, 111]]
+  );
+  assert.deepEqual([figures.cgst, figures.sgst], [78.63, 78.62]);
+  const html = invoice.render(order);
+  assert.match(html, /Invoice Total<\/td><td[^>]*>[^<]*2007\.25/);
+  assert.doesNotMatch(html, /Accountant Reconciliation Notice/);
+});
